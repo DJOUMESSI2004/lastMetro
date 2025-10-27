@@ -1,7 +1,6 @@
 version: '3.8'
 
 services:
-  # Service 1 : PostgreSQL
   postgres:
     image: postgres:16-alpine
     container_name: lastmetro-db
@@ -12,9 +11,7 @@ services:
     ports:
       - "5432:5432"
     volumes:
-      # Monter les scripts d'init
       - ./db:/docker-entrypoint-initdb.d
-      # Persistance des données
       - pgdata:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U app -d dernier_metro"]
@@ -22,7 +19,6 @@ services:
       timeout: 3s
       retries: 5
 
-  # Service 2 : API Node.js
   api:
     build: .
     container_name: lastmetro-api
@@ -38,6 +34,16 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+
+  swagger:
+    image: swaggerapi/swagger-ui:latest
+    container_name: lastmetro-swagger
+    environment:
+      SWAGGER_JSON: /openapi/openapi.yaml
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./openapi:/openapi
 
 volumes:
   pgdata:
